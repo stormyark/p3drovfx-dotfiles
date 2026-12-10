@@ -62,7 +62,7 @@ Options:
   --no-aur              Skip AUR updates and AUR cache cleanup
   -k N, --keep-cache N  Keep last N installed pacman package versions (default: 2)
   -d, --update-dots     Restore/update custom dotfiles from GitHub
-  --repair-dots         Full repair: update dots-hyprland upstream + restore custom dotfiles
+  --repair-dots         Full repair: update ii-p3drovfx upstream + restore custom dotfiles
   -h, --help            Show this help
 EOF
     exit "$exit_code"
@@ -438,8 +438,8 @@ find_restore_script() {
         echo "$HOME/.config/scripts/restore-dotfiles.sh"
     elif [[ -f "$HOME/dotfiles/.config/scripts/restore-dotfiles.sh" ]]; then
         echo "$HOME/dotfiles/.config/scripts/restore-dotfiles.sh"
-    elif [[ -f "$HOME/Projects/end4-dotfiles-master/.config/scripts/restore-dotfiles.sh" ]]; then
-        echo "$HOME/Projects/end4-dotfiles-master/.config/scripts/restore-dotfiles.sh"
+    elif [[ -f "$HOME/p3drovfx-dotfiles/.config/scripts/restore-dotfiles.sh" ]]; then
+        echo "$HOME/p3drovfx-dotfiles/.config/scripts/restore-dotfiles.sh"
     else
         echo ""
     fi
@@ -462,7 +462,7 @@ elif (( AUTO_YES == 0 )) && [[ -t 0 ]]; then
     read -r -p $'\n\033[1;34mDid the update break dotfiles or do you want to restore custom dotfiles from GitHub? [y/N] \033[0m' dots_resp
     if [[ "$dots_resp" =~ ^[Yy]$ ]]; then
         if [[ -n "$dots_script" && -f "$dots_script" ]]; then
-            read -r -p $'\033[1;34mRun full repair? (Update dots-hyprland upstream first via setup install) [Y/n] \033[0m' full_resp
+            read -r -p $'\033[1;34mRun full repair? (Update ii-p3drovfx upstream first via ii-p3drovfx update) [Y/n] \033[0m' full_resp
             if [[ "$full_resp" =~ ^[Nn]$ ]]; then
                 bash "$dots_script" --no-upstream || echo -e "${C_YELLOW}Dotfiles restore failed (continuing).${C_RESET}"
             else
