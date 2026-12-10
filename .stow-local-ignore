@@ -24,7 +24,7 @@ _darcs
 ^/COPYING.*
 ^/pkglist\.txt$
 ^/install\.sh$
-^/\.config/hypr/hyprland$
+^/\.config/MangoHud$
 .*\.md$
 upload\.md
 useful\.md

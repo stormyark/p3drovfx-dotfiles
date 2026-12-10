@@ -3,12 +3,12 @@
 # restore-dotfiles.sh - Restore custom dotfiles & Hyprland modifications
 #
 # Author: stormy
-# GitHub: https://github.com/stormyark/end4-dotfiles
+# GitHub: https://github.com/stormyark/p3drovfx-dotfiles
 #
 # Description:
 # Pulls custom dotfiles from GitHub and restores/links configurations
 # into ~/.config and $HOME. Fixes broken configurations after system
-# updates (pacman -Syu) or dots-hyprland updates (setup install).
+# updates (pacman -Syu) or ii-p3drovfx updates (`ii-p3drovfx update`).
 #
 # Usage:
 #   ./restore-dotfiles.sh [options]
@@ -25,7 +25,7 @@ STY_CYAN="\033[1;36m"
 STY_RST="\033[0m"
 
 # Default settings
-REPO_URL="https://github.com/stormyark/end4-dotfiles.git"
+REPO_URL="https://github.com/stormyark/p3drovfx-dotfiles.git"
 DEFAULT_BRANCH="master"
 UPDATE_UPSTREAM=1
 SKIP_PULL=0
@@ -39,11 +39,11 @@ Usage: $0 [options]
 
 Options:
   -q, --quick, --no-upstream, --skip-upstream
-                      Skip updating upstream dots-hyprland (~/.cache/dots-hyprland).
+                      Skip updating upstream ii-p3drovfx.
                       Only restores/updates custom modifications from GitHub.
   -f, --full, -u, --update-upstream
-                      Update upstream dots-hyprland (~/.cache/dots-hyprland)
-                      via 'git stash && git pull && ./setup install' FIRST,
+                      Update upstream ii-p3drovfx via
+                      'ii-p3drovfx update --hypr --keep-config' FIRST,
                       then restore custom modifications from GitHub (enabled by default).
   -c, --clean, --fresh
                       Force a clean reset to origin/$DEFAULT_BRANCH (discards local
@@ -54,10 +54,10 @@ Options:
   -h, --help          Show this help message
 
 Workflows:
-  1. Default update & restore (updates upstream dots-hyprland + applies custom mods):
+  1. Default update & restore (updates upstream ii-p3drovfx + applies custom mods):
      $0
 
-  2. Fast restore only (skip upstream dots-hyprland, just sync custom mods):
+  2. Fast restore only (skip upstream ii-p3drovfx, just sync custom mods):
      $0 --quick  (or $0 --no-upstream)
 
   3. Clean force reset (discards local changes, pulls latest from GitHub):
@@ -97,8 +97,8 @@ if git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree &>/dev/null; then
     DOTFILES_DIR="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
 elif [[ -d "$HOME/dotfiles" ]]; then
     DOTFILES_DIR="$HOME/dotfiles"
-elif [[ -d "$HOME/Projects/end4-dotfiles-master" ]]; then
-    DOTFILES_DIR="$HOME/Projects/end4-dotfiles-master"
+elif [[ -d "$HOME/p3drovfx-dotfiles" ]]; then
+    DOTFILES_DIR="$HOME/p3drovfx-dotfiles"
 else
     DOTFILES_DIR="$HOME/dotfiles"
 fi
@@ -218,25 +218,37 @@ if git -C "$DOTFILES_DIR" rev-parse --is-inside-work-tree &>/dev/null; then
     fi
 fi
 
-# 3. Step: Update Upstream dots-hyprland (enabled by default)
+# 3. Step: Update Upstream ii-p3drovfx (enabled by default)
+find_ii_cli() {
+    if command -v ii-p3drovfx &>/dev/null; then
+        command -v ii-p3drovfx
+    elif [[ -x "$HOME/.local/bin/ii-p3drovfx" ]]; then
+        echo "$HOME/.local/bin/ii-p3drovfx"
+    elif [[ -f "$HOME/.local/share/ii-p3drovfx/setup-ii-p3drovfx.sh" ]]; then
+        echo "$HOME/.local/share/ii-p3drovfx/setup-ii-p3drovfx.sh"
+    elif [[ -f "$HOME/ii-p3drovfx/setup-ii-p3drovfx.sh" ]]; then
+        echo "$HOME/ii-p3drovfx/setup-ii-p3drovfx.sh"
+    else
+        echo ""
+    fi
+}
+
 if (( UPDATE_UPSTREAM == 1 )); then
-    UPSTREAM_DIR="$HOME/.cache/dots-hyprland"
-    echo -e "\n${STY_BLUE}==> Updating upstream dots-hyprland ($UPSTREAM_DIR)...${STY_RST}"
-    if [[ -d "$UPSTREAM_DIR" ]]; then
-        (
-            cd "$UPSTREAM_DIR"
-            echo -e "${STY_CYAN}Running in $UPSTREAM_DIR: git stash && git pull && ./setup install${STY_RST}"
-            git stash || true
-            git pull || true
-            ./setup install
-        )
-        # In case './setup install' overwrote any tracked files through existing symlinks, restore DOTFILES_DIR
+    II_CLI="$(find_ii_cli)"
+    echo -e "\n${STY_BLUE}==> Updating upstream ii-p3drovfx...${STY_RST}"
+    if [[ -n "$II_CLI" ]]; then
+        II_UPDATE_ARGS=(update --hypr --keep-config)
+        (( AUTO_YES == 1 )) && II_UPDATE_ARGS+=(--yes)
+        echo -e "${STY_CYAN}Running: $II_CLI ${II_UPDATE_ARGS[*]}${STY_RST}"
+        bash "$II_CLI" "${II_UPDATE_ARGS[@]}" || echo -e "${STY_YELLOW}Warning: ii-p3drovfx update returned non-zero status. Continuing with custom restore.${STY_RST}"
+
+        # Safety net: restore DOTFILES_DIR in case anything wrote through existing symlinks
         if git -C "$DOTFILES_DIR" rev-parse --is-inside-work-tree &>/dev/null; then
             git -C "$DOTFILES_DIR" checkout HEAD -- . 2>/dev/null || true
         fi
-        echo -e "${STY_GREEN}Upstream dots-hyprland update completed!${STY_RST}"
+        echo -e "${STY_GREEN}Upstream ii-p3drovfx update step finished!${STY_RST}"
     else
-        echo -e "${STY_YELLOW}Upstream directory $UPSTREAM_DIR does not exist. Skipping upstream update.${STY_RST}"
+        echo -e "${STY_YELLOW}ii-p3drovfx CLI not found (~/.local/bin/ii-p3drovfx). Skipping upstream update.${STY_RST}"
     fi
 else
     echo -e "\n${STY_YELLOW}==> Skipping upstream update (--no-upstream / --quick flag set).${STY_RST}"
@@ -246,15 +258,15 @@ fi
 BACKUP_DIR="$HOME/.cache/dotfiles_backup/$(date +%Y%m%d_%H%M%S)"
 echo -e "\n${STY_BLUE}==> Preparing target files (Backup dir: $BACKUP_DIR)...${STY_RST}"
 
-# Files and directories to ignore when restoring to $HOME
-# Note: .config/hypr/hyprland is managed by upstream dots-hyprland and Quickshell at runtime
-# (e.g. colors.lua, shellOverrides/main.lua) and must NOT be symlinked into the git repo.
+# Files and directories excluded from symlinking into $HOME:
+# - .config/MangoHud is copied in post-deploy instead of symlinked so ii-p3drovfx's
+#   perf_monitor.py can append its runtime overlay block without dirtying the git repo.
 IGNORE_LIST=(
     ".git"
     ".gitattributes"
     ".gitignore"
     ".stow-local-ignore"
-    ".config/hypr/hyprland"
+    ".config/MangoHud"
     "install.sh"
     "pkglist.txt"
     "README.md"
@@ -386,7 +398,7 @@ for junk in upload.md useful.md; do
     fi
 done
 
-# Post-deploy: Ensure shaders and clean upstream base configs
+# Post-deploy: Ensure shaders are present as readable files
 if [[ -d "$DOTFILES_DIR/.config/hypr/shaders" ]]; then
     mkdir -p "$HOME/.config/hypr/shaders"
     for shader in "$DOTFILES_DIR/.config/hypr/shaders/"*; do
@@ -398,58 +410,54 @@ if [[ -d "$DOTFILES_DIR/.config/hypr/shaders" ]]; then
     done
 fi
 
-# Post-deploy: Ensure ~/.config/hypr/hyprland contains real upstream files (not symlinks into DOTFILES_DIR)
-# This prevents Quickshell runtime writes (colors.lua, shellOverrides) from dirtying the git repo
-# and preserves upstream updates from ~/.cache/dots-hyprland.
-if [[ -d "$DOTFILES_DIR/.config/hypr/hyprland" ]]; then
-    if [[ -L "$HOME/.config/hypr/hyprland" ]]; then
-        rm "$HOME/.config/hypr/hyprland"
-        mkdir -p "$HOME/.config/hypr/hyprland"
+# Post-deploy: Deploy MangoHud.conf as a real copy (not a symlink) so ii-p3drovfx's
+# perf_monitor.py can manage its `# >>> ii performance overlay >>>` block without dirtying git.
+MANGO_SRC="$DOTFILES_DIR/.config/MangoHud/MangoHud.conf"
+MANGO_DIR="$HOME/.config/MangoHud"
+MANGO_DST="$MANGO_DIR/MangoHud.conf"
+if [[ -f "$MANGO_SRC" ]]; then
+    if [[ -L "$MANGO_DIR" ]]; then
+        rm "$MANGO_DIR"
     fi
-    UPSTREAM_HYPRLAND_DIR="$HOME/.cache/dots-hyprland/dots/.config/hypr/hyprland"
-    while IFS= read -r -d '' src_file; do
-        rel_hypr="${src_file#"$DOTFILES_DIR/.config/hypr/hyprland/"}"
-        target_hypr="$HOME/.config/hypr/hyprland/$rel_hypr"
-        target_hypr_dir="$(dirname "$target_hypr")"
-        if [[ -L "$target_hypr_dir" ]]; then
-            rm "$target_hypr_dir"
-        fi
-        mkdir -p "$target_hypr_dir"
-
-        # If target_hypr is a symlink (from old stow runs) or missing, materialize it as a regular file
-        if [[ -L "$target_hypr" || ! -e "$target_hypr" ]]; then
-            rm -f "$target_hypr"
-            if [[ -f "$UPSTREAM_HYPRLAND_DIR/$rel_hypr" ]]; then
-                cp -f "$UPSTREAM_HYPRLAND_DIR/$rel_hypr" "$target_hypr"
-            else
-                cp -f "$src_file" "$target_hypr"
-            fi
-        fi
-    done < <(find "$DOTFILES_DIR/.config/hypr/hyprland" -type f -print0)
+    mkdir -p "$MANGO_DIR"
+    if [[ -L "$MANGO_DST" ]]; then
+        rm -f "$MANGO_DST"
+    fi
+    if [[ -f "$MANGO_DST" ]] && grep -q '^# >>> ii performance overlay >>>' "$MANGO_DST" 2>/dev/null; then
+        ii_block="$(awk '/^# >>> ii performance overlay >>>/{p=1} p{print} /^# <<< ii performance overlay <<</{p=0}' "$MANGO_DST")"
+        cp -f "$MANGO_SRC" "$MANGO_DST"
+        printf '\n%s\n' "$ii_block" >> "$MANGO_DST"
+        echo -e "${STY_CYAN}Updated MangoHud.conf (preserved ii performance overlay block).${STY_RST}"
+    else
+        cp -f "$MANGO_SRC" "$MANGO_DST"
+        echo -e "${STY_CYAN}Copied MangoHud.conf to $MANGO_DST.${STY_RST}"
+    fi
 fi
 
-# Clean legacy duplicate autostarts/overrides from ~/.config/hypr/hyprland/ if present
-for basefile in env.lua execs.lua general.lua variables.lua; do
-    target_base="$HOME/.config/hypr/hyprland/$basefile"
-    source_base="$DOTFILES_DIR/.config/hypr/hyprland/$basefile"
-    if [[ -f "$target_base" && -f "$source_base" && ! -L "$target_base" ]]; then
-        if grep -q "Autostart Applications" "$target_base" 2>/dev/null || \
-           grep -q "screen_shader" "$target_base" 2>/dev/null || \
-           grep -q "XKB_DEFAULT_LAYOUT" "$target_base" 2>/dev/null; then
-            echo -e "${STY_YELLOW}Cleaning legacy overrides from ~/.config/hypr/hyprland/$basefile...${STY_RST}"
-            cp -f "$source_base" "$target_base"
-        fi
+# Ensure critical custom Hyprland files exist if missing
+for custom_file in env.lua input.lua keybinds.lua personal_keybinds.lua; do
+    if [[ -f "$DOTFILES_DIR/.config/hypr/custom/$custom_file" && ! -e "$HOME/.config/hypr/custom/$custom_file" ]]; then
+        mkdir -p "$HOME/.config/hypr/custom"
+        cp -f "$DOTFILES_DIR/.config/hypr/custom/$custom_file" "$HOME/.config/hypr/custom/$custom_file"
     fi
 done
 
-# Ensure custom keybind files are copied if missing
-if [[ -f "$DOTFILES_DIR/.config/hypr/custom/keybinds.lua" && ! -f "$HOME/.config/hypr/custom/keybinds.lua" ]]; then
-    mkdir -p "$HOME/.config/hypr/custom"
-    cp -f "$DOTFILES_DIR/.config/hypr/custom/keybinds.lua" "$HOME/.config/hypr/custom/keybinds.lua"
-fi
-if [[ -f "$DOTFILES_DIR/.config/hypr/custom/personal_keybinds.lua" && ! -f "$HOME/.config/hypr/custom/personal_keybinds.lua" ]]; then
-    mkdir -p "$HOME/.config/hypr/custom"
-    cp -f "$DOTFILES_DIR/.config/hypr/custom/personal_keybinds.lua" "$HOME/.config/hypr/custom/personal_keybinds.lua"
+# Post-deploy: Disable ii-p3drovfx's built-in Alt+Tab WindowSwitcher so personal ALT+Tab
+# (`cycle-workspaces.sh`) works cleanly without runtime keybind conflicts.
+II_CONFIG="$HOME/.config/illogical-impulse/config.json"
+if [[ -f "$II_CONFIG" ]] && command -v jq &>/dev/null; then
+    if jq empty "$II_CONFIG" 2>/dev/null; then
+        ws_enabled="$(jq -r 'if .windowSwitcher.enable == null then "unset" else (.windowSwitcher.enable | tostring) end' "$II_CONFIG")"
+        if [[ "$ws_enabled" != "false" ]]; then
+            tmp_cfg="$(mktemp "${II_CONFIG}.tmp.XXXXXX")"
+            if jq '.windowSwitcher = ((.windowSwitcher // {}) + {enable: false})' "$II_CONFIG" > "$tmp_cfg"; then
+                mv -f "$tmp_cfg" "$II_CONFIG"
+                echo -e "${STY_GREEN}Disabled ii-p3drovfx WindowSwitcher (windowSwitcher.enable = false) for ALT+Tab compatibility.${STY_RST}"
+            else
+                rm -f "$tmp_cfg"
+            fi
+        fi
+    fi
 fi
 
 # 6. Step: Ensure executable permissions on scripts
