@@ -1,6 +1,9 @@
 -- Only differences from hyprland/general.lua. hl.config merges nested tables
 -- (e.g. hyprland/colors.lua sets only general.col.*, preserving the rest of general.lua),
 -- so specifying only the modified keys is sufficient.
+--
+-- Touchpad gestures are managed natively by ii-p3drovfx (`hyprland/gestures.lua`
+-- and Settings -> Touchpad gestures). Keyboard layout lives in `custom/input.lua`.
 
 -- MONITOR CONFIG
 -- Commented out by preference:
@@ -17,58 +20,6 @@ hl.monitor({
     position = "auto",
     scale = 1
 })
-
--- GESTURES CONFIG:
--- Unset default upstream gestures from hyprland/general.lua to prevent "overshadowed by previous gesture" conflicts:
-pcall(function() hl.gesture({ fingers = 3, direction = "swipe", action = "unset" }) end)
-pcall(function() hl.gesture({ fingers = 3, direction = "pinch", action = "unset" }) end)
-pcall(function() hl.gesture({ fingers = 4, direction = "horizontal", action = "unset" }) end)
-pcall(function() hl.gesture({ fingers = 4, direction = "up", action = "unset" }) end)
-pcall(function() hl.gesture({ fingers = 4, direction = "down", action = "unset" }) end)
-
--- Custom gestures:
--- 3 fingers: Workspace swipe and overview toggle
-pcall(function()
-    hl.gesture({
-        fingers = 3,
-        direction = "horizontal",
-        action = "workspace"
-    })
-end)
-pcall(function()
-    hl.gesture({
-        fingers = 3,
-        direction = "up",
-        action = function()
-            hl.dispatch(hl.dsp.global("quickshell:overviewWorkspacesToggle"))
-        end
-    })
-end)
-pcall(function()
-    hl.gesture({
-        fingers = 3,
-        direction = "down",
-        action = function()
-            hl.dispatch(hl.dsp.global("quickshell:overviewWorkspacesToggle"))
-        end
-    })
-end)
-
--- 4 fingers: Move window and Fullscreen
-pcall(function()
-    hl.gesture({
-        fingers = 4,
-        direction = "swipe",
-        action = "move"
-    })
-end)
-pcall(function()
-    hl.gesture({
-        fingers = 4,
-        direction = "pinch",
-        action = "fullscreen"
-    })
-end)
 
 local homeDir = HOME or os.getenv("HOME") or ""
 local shaderPath = homeDir .. "/.config/hypr/shaders/vibrance.frag"
@@ -99,5 +50,4 @@ end
 hl.config({
     general = { gaps_in = 2 },
     decoration = decorationConfig,
-    input = { kb_layout = "de" }
 })
