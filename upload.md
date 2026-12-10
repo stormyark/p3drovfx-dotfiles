@@ -1,5 +1,5 @@
 working directory
-/home/stormy/dotfiles
+~/dotfiles (or ~/agy/p3drovfx-dotfiles)
 git add .
 git commit -m "message"
-git push https://github.com/stormyark/end4-dotfiles
+git push origin master

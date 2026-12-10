@@ -1,12 +1,14 @@
-# Restore / Repair Dotfiles (after pacman -Syu or dots update)
-restore-dots                     # Full repair (default): dots-hyprland setup install + pull & restore custom mods
+# Restore / Repair Dotfiles (after pacman -Syu or ii-p3drovfx update)
+restore-dots                     # Full repair (default): ii-p3drovfx update + pull & restore custom mods
 update-dots                      # Alias for restore-dots (full repair)
 quick-dots                       # Fast restore only: pull & restore custom mods (--no-upstream)
 clean-dots                       # Force clean reset to GitHub master (--clean)
 
-# Manual official dots-hyprland update + restore:
-# cd ~/.cache/dots-hyprland && git stash && git pull && ./setup install
-# restore-dots
+# Manual ii-p3drovfx CLI commands:
+# ii-p3drovfx update --hypr --keep-config
+# ii-p3drovfx doctor
+# ii-p3drovfx quickshell rebuild   # After a Qt upgrade breaks Quickshell
+# ii-p3drovfx restart
 
 # Backup hyprconfigs
 cp -r ~/.config/hypr ~/.config/hypr_backup_$(date +%F)
@@ -17,7 +19,7 @@ spicetify backup apply
 # Fix monitor flicker, disable "Variable Refresh Rate" (VRR) / GSync
 
 misc {
-    vrr = 0 
+    vrr = 0
 }
 
 # make Hyprland vibrant
