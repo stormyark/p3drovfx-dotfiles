@@ -38,3 +38,32 @@ if is_file_exists(HOME .. "/.config/hypr/custom/keybinds.lua") then
         end
     end
 end
+
+-- Selectively skip the upstream ii-p3drovfx EasyEffects autostart from
+-- hyprland/execs.lua so all other upstream execs stay automatically up to date.
+-- Restored in custom/execs.lua before personal autostart entries are registered.
+if is_file_exists(HOME .. "/.config/hypr/custom/execs.lua") then
+    if not _G.__stormy_orig_hl_on then
+        _G.__stormy_orig_hl_on = hl.on
+        hl.on = function(event, callback, ...)
+            if event == "hyprland.start" and type(callback) == "function" then
+                local wrapped = function(...)
+                    local orig_exec_cmd = hl.exec_cmd
+                    hl.exec_cmd = function(cmd, ...)
+                        if type(cmd) == "string" and cmd:lower():find("easyeffects", 1, true) then
+                            return
+                        end
+                        return orig_exec_cmd(cmd, ...)
+                    end
+                    local ok, err = pcall(callback, ...)
+                    hl.exec_cmd = orig_exec_cmd
+                    if not ok then
+                        error(err, 0)
+                    end
+                end
+                return _G.__stormy_orig_hl_on(event, wrapped, ...)
+            end
+            return _G.__stormy_orig_hl_on(event, callback, ...)
+        end
+    end
+end
