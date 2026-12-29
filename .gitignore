@@ -1,0 +1,6 @@
+# Local untracked Discord Application ID (never commit secrets/IDs to public dotfiles)
+.config/hypr-discord-rpc/client_id
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]

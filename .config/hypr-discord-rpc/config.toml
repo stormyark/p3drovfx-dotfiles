@@ -1,0 +1,220 @@
+# =============================================================================
+# Hyprland Discord Rich Presence (via Equibop / Vesktop arRPC)
+# =============================================================================
+#
+# Application ID from the Discord Developer Portal:
+#   https://discord.com/developers/applications
+#
+# RECOMMENDED (safe for public dotfiles repos):
+# Store your Application ID in a local, git-ignored file instead of here:
+#   ~/.config/hypr-discord-rpc/client_id
+# (just a single line containing the numeric Application ID).
+#
+# Alternatively, set the HYPR_DISCORD_RPC_CLIENT_ID environment variable
+# or replace the placeholder below directly.
+client_id = "YOUR_DISCORD_APPLICATION_ID"
+
+# Delay after window switch before updating Discord (prevents rate-limit spam)
+debounce_seconds = 1.5
+
+# Privacy: never send raw window titles by default
+show_window_title = false
+
+# Default state & fallback icon for apps without a custom entry in [apps]
+default_state = "Active on Hyprland"
+default_icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/hyprland.png"
+default_icon_text = "Hyprland"
+
+# Behavior when an ignored app (e.g. Equibop/Discord) is focused:
+#   "clear" -> hide presence (default)
+#   "keep"  -> keep showing the previous app
+ignore_behavior = "clear"
+
+# Automatically pause this presence while a game window is open anywhere so
+# Discord / arRPC displays the game cleanly on its own
+pause_when_game_running = true
+
+# Window classes recognized as running games (used by pause_when_game_running)
+game_patterns = [
+    "steam_app_*",
+    "gamescope",
+    "*.exe",
+    "cs2",
+    "dota2",
+    "hl2_linux",
+    "minecraft*",
+]
+
+# Apps that should NOT be displayed (case-insensitive, glob patterns supported)
+ignore_classes = [
+    # Discord clients themselves
+    "equibop",
+    "vesktop",
+    "discord",
+    "discordcanary",
+    "discordptb",
+    "vencord",
+    "legcord",
+    "armcord",
+    "webcord",
+
+    # Spotify & games are already handled natively by Discord / arRPC
+    "spotify",
+    "steam_app_*",
+    "gamescope",
+    "*.exe",
+    "cs2",
+    "dota2",
+    "hl2_linux",
+    "minecraft*",
+]
+
+# Browser window classes eligible for [[browser_sites]] and [[mpris_sites]]
+browser_classes = [
+    "zen",
+    "zen-browser",
+    "zen-alpha",
+    "firefox",
+    "librewolf",
+    "chromium",
+    "brave-browser",
+]
+
+# MPRIS player names that belong to browsers (queried via playerctl)
+browser_mpris_players = [
+    "firefox",
+    "zen",
+    "chromium",
+    "brave",
+    "plasma-browser-integration",
+]
+
+# =============================================================================
+# Browser Media Whitelist via MPRIS (Privacy-first!)
+# =============================================================================
+# Uses browser MPRIS metadata (xesam:url) to reliably detect allowlisted media
+# sites even when the site omits its name from the tab title (like SoundCloud:
+# "<Track> by <Artist> — Zen Browser"). Only exact allowlisted domains match;
+# all other media sites (such as YouTube) are completely ignored.
+# Set `show_title = false` to hide the track/stream name.
+
+[[mpris_sites]]
+name = "SoundCloud"
+domains = ["soundcloud.com"]
+default_state = "Listening on SoundCloud"
+show_title = true
+icon = "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://soundcloud.com&size=256"
+
+# =============================================================================
+# Browser Title Whitelist (Privacy-first!)
+# =============================================================================
+# Only when a browser tab explicitly matches one of these allowlisted sites will
+# the service (and optionally the track/stream/media title) be displayed.
+# Every other tab (YouTube, search, banking, private sites, etc.) only shows
+# "Zen Browser". Set `show_title = false` per entry to hide titles too.
+
+[[browser_sites]]
+name = "SoundCloud"
+pattern = '^(?:▶\s*)?(?:Stream\s+)?(?P<title>.+?)\s+(?:\|\s*(?:[^|]*?\bon\s+)?|[-–—]\s+)SoundCloud(?:\s+[-–—]\s+(?:Zen(?:\s+Browser)?|Mozilla Firefox|Firefox|LibreWolf|Chromium|Brave))?$'
+default_state = "Listening on SoundCloud"
+show_title = true
+icon = "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://soundcloud.com&size=256"
+
+[[browser_sites]]
+name = "SoundCloud"
+pattern = '^(?:▶\s*)?(?:.+?\s+on\s+)?SoundCloud(?:\s+[-–—]\s+Listen to free music.+?)?(?:\s+[-–—]\s+(?:Zen(?:\s+Browser)?|Mozilla Firefox|Firefox|LibreWolf|Chromium|Brave))?$'
+default_state = "Listening on SoundCloud"
+show_title = false
+icon = "https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=http://soundcloud.com&size=256"
+
+[[browser_sites]]
+name = "Twitch"
+pattern = '^(?:\(\d+\)\s*)?(?:(?P<title>.+?)\s+[-–—]\s+)?Twitch(?:\s+[-–—]\s+(?:Zen(?:\s+Browser)?|Mozilla Firefox|Firefox|LibreWolf|Chromium|Brave))?$'
+default_state = "Watching Twitch"
+show_title = true
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/twitch.png"
+
+[[browser_sites]]
+name = "Jellyfin"
+pattern = '^(?:\(\d+\)\s*)?(?:(?P<title>.+?)\s+[-–—]\s+)?Jellyfin(?:\s+[-–—]\s+(?P<title2>(?!Zen(?:\s+Browser)?$|Mozilla Firefox$|Firefox$|LibreWolf$|Chromium$|Brave$).+?))?(?:\s+[-–—]\s+(?:Zen(?:\s+Browser)?|Mozilla Firefox|Firefox|LibreWolf|Chromium|Brave))?$'
+default_state = "Watching on Jellyfin"
+show_title = true
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png"
+
+# =============================================================================
+# Custom App Names & Icons (key = lowercase Hyprland window class)
+# =============================================================================
+# Note: Any other app is still shown automatically using its pretty name from
+# /usr/share/applications/*.desktop together with `default_icon`.
+# Find a window's class with: hyprctl activewindow -j
+
+[apps."zen"]
+name = "Zen Browser"
+state = "Browsing"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/zen-browser.png"
+
+[apps."zen-browser"]
+name = "Zen Browser"
+state = "Browsing"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/zen-browser.png"
+
+[apps."orca"]
+name = "Orca"
+state = "Coding in Orca"
+icon = "https://raw.githubusercontent.com/stablyai/orca/main/resources/icon.png"
+
+[apps."code"]
+name = "VS Code"
+state = "Coding in VS Code"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vscode.png"
+
+[apps."com.microsoft.vscode"]
+name = "VS Code"
+state = "Coding in VS Code"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vscode.png"
+
+[apps."code-oss"]
+name = "VS Code"
+state = "Coding in VS Code"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/vscode.png"
+
+[apps."org.keepassxc.keepassxc"]
+name = "KeePassXC"
+state = "Managing Passwords"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/keepassxc.png"
+
+[apps."keepassxc"]
+name = "KeePassXC"
+state = "Managing Passwords"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/keepassxc.png"
+
+[apps."kitty"]
+name = "Kitty"
+state = "In the Terminal"
+icon = "https://raw.githubusercontent.com/kovidgoyal/kitty/master/logo/kitty.png"
+
+[apps."jellyfinmediaplayer"]
+name = "Jellyfin"
+state = "Watching Media"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png"
+
+[apps."jellyfin-desktop"]
+name = "Jellyfin"
+state = "Watching Media"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/jellyfin.png"
+
+[apps."feishin"]
+name = "Feishin (Jellyfin)"
+state = "Listening to Music"
+icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/feishin.png"
+
+# --- Spotify & games are already handled natively by Discord / arRPC (commented out) ---
+# [apps."spotify"]
+# name = "Spotify"
+# state = "Listening to Music"
+# icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/spotify.png"
+#
+# [apps."steam"]
+# name = "Steam"
+# state = "Browsing Library"
+# icon = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/steam.png"
