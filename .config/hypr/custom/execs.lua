@@ -16,3 +16,13 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sleep 6 && hyprvoice serve")
     hl.exec_cmd("sleep 8 && python3 $HOME/.config/scripts/hypr-discord-rpc.py")
 end)
+
+-- Optional machine-local autostart (kept outside dotfiles, e.g. monitor-specific commands)
+local localExecs = (HOME or os.getenv("HOME") or "") .. "/.config/hypr/custom/local_execs.lua"
+if is_file_exists and is_file_exists(localExecs) then
+    local ok, err = pcall(dofile, localExecs)
+    if not ok then
+        hl.exec_cmd("notify-send 'Hyprland Lua Error' 'Failed to load custom/local_execs.lua: "
+            .. tostring(err):gsub("'", "\\'") .. "' -u critical -a 'Hyprland'")
+    end
+end
