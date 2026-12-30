@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI: Status
+GenericName=Local LLM Status
+Comment=Show active local model and GPU VRAM usage
+Exec=sh -c "exec ~/.config/scripts/llama-switch.sh status"
+Icon=dialog-information
+Terminal=false
+Categories=Utility;
+Keywords=ai;llm;llama;local;status;vram;gpu;

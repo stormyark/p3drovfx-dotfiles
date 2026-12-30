@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI: Stop (Free VRAM)
+GenericName=Stop Local LLM
+Comment=Stop llama-server and release GPU VRAM (e.g. for gaming)
+Exec=sh -c "exec ~/.config/scripts/llama-switch.sh stop"
+Icon=process-stop
+Terminal=false
+Categories=Utility;
+Keywords=ai;llm;llama;local;stop;off;kill;disable;vram;gpu;gaming;

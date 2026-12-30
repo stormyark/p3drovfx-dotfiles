@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI: GPT-OSS 20B
+GenericName=Local LLM (llama.cpp)
+Comment=Start GPT-OSS 20B (Q8_0) locally on GPU via llama.cpp (port 8080)
+Exec=sh -c "exec ~/.config/scripts/llama-switch.sh gpt-oss-20b"
+Icon=applications-science
+Terminal=false
+Categories=Utility;
+Keywords=ai;llm;llama;local;gpt;gpt-oss;chat;orca;vulkan;

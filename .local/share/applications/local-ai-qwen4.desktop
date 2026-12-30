@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI: Qwen 4 35B MoE
+GenericName=Local LLM (llama.cpp)
+Comment=Start Qwen4-35B-A3B (UD-IQ4_XS) locally via llama.cpp (port 8080)
+Exec=sh -c "exec ~/.config/scripts/llama-switch.sh qwen4-35b-a3b"
+Icon=applications-science
+Terminal=false
+Categories=Utility;
+Keywords=ai;llm;llama;local;qwen;qwen4;moe;chat;orca;vulkan;
