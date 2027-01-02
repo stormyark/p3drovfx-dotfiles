@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI: Qwen 3.8 27B
+GenericName=Local LLM (llama.cpp)
+Comment=Start Qwen3.8-27B Abliterated (UD-Q3_K_XL) locally on GPU via llama.cpp (port 8080)
+Exec=sh -c "exec ~/.config/scripts/llama-switch.sh qwen3.8-27b"
+Icon=applications-science
+Terminal=false
+Categories=Utility;
+Keywords=ai;llm;llama;local;qwen;qwen3.8;27b;abliterated;uncensored;chat;orca;vulkan;
